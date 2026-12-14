@@ -49,6 +49,20 @@ function themeRgba(rgbVar: string, alpha: number) {
     return rgb ? `rgba(${rgb}, ${alpha})` : undefined;
 }
 
+// Mattermost sets the theme CSS variables as inline styles on the root
+// element, so a change to that style attribute means the theme may have changed.
+function useThemeVersion() {
+    const [version, setVersion] = useState(0);
+
+    useEffect(() => {
+        const observer = new MutationObserver(() => setVersion((v) => v + 1));
+        observer.observe(document.documentElement, {attributes: true, attributeFilter: ['style']});
+        return () => observer.disconnect();
+    }, []);
+
+    return version;
+}
+
 type TimeBucket = {
     start: number;
     count: number;
@@ -144,6 +158,7 @@ async function downloadCompletionsCSV(guideIds: string[], preset: DateRangePrese
 export default function AdminCompletionsChart(props: Props) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const chartRef = useRef<Chart | null>(null);
+    const themeVersion = useThemeVersion();
 
     const [selectedGuides, setSelectedGuides] = useState<string[]>(ALL_GUIDE_IDS);
     const [preset, setPreset] = useState<DateRangePresetId>('last_30_days');
@@ -208,6 +223,11 @@ export default function AdminCompletionsChart(props: Props) {
         const buttonFill = themeRgba('--button-bg-rgb', 0.12);
         const pointBorder = themeColor('--center-channel-bg');
 
+        // Close to Chart.js's defaults (#666 text, rgba(0, 0, 0, 0.1) lines)
+        // on light themes, and readable on dark ones.
+        const textColor = themeRgba('--center-channel-color-rgb', 0.8);
+        const lineColor = themeRgba('--center-channel-color-rgb', 0.12);
+
         chartRef.current = new Chart(canvas, {
             type: 'line',
             data: {
@@ -245,7 +265,9 @@ export default function AdminCompletionsChart(props: Props) {
                 scales: {
                     x: {
                         grid: {display: false},
+                        border: {color: lineColor},
                         ticks: {
+                            color: textColor,
                             maxRotation: 0,
                             autoSkip: true,
                             maxTicksLimit: 8,
@@ -253,10 +275,13 @@ export default function AdminCompletionsChart(props: Props) {
                     },
                     y: {
                         beginAtZero: true,
-                        ticks: {precision: 0},
+                        grid: {color: lineColor},
+                        border: {color: lineColor},
+                        ticks: {precision: 0, color: textColor},
                         title: {
                             display: true,
                             text: 'Completions',
+                            color: textColor,
                         },
                     },
                 },
@@ -267,7 +292,7 @@ export default function AdminCompletionsChart(props: Props) {
             chartRef.current?.destroy();
             chartRef.current = null;
         };
-    }, [points, bucket]);
+    }, [points, bucket, themeVersion]);
 
     const toggleGuide = (guideId: string) => {
         setSelectedGuides((prev) => {
