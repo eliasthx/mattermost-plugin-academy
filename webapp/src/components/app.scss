@@ -1475,6 +1475,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
+        transform: translateY(-8px);
 
         // Sits on the badge's face, the theme's button colour; see AcademyBadgeSeal. Its old
         // colour, the sidebar's, was all but invisible on the old navy face.

@@ -96,16 +96,11 @@ export default function AcademyBadgeSeal({className}: {className?: string}) {
                 </clipPath>
             </defs>
 
-            {/* The base, a shade darker than the face so the badge keeps its depth. */}
+            {/* The base hexagon, matching the upper face colour so the clip edge stays seamless. */}
             <g filter={`url(#${shadow})`}>
                 <path
                     d={lower}
                     fill='var(--button-bg)'
-                />
-                <path
-                    d={lower}
-                    fill='#000'
-                    fillOpacity='0.24'
                 />
             </g>
             <g clipPath={`url(#${band})`}>
